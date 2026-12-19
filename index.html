@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protocolo de um dia honesto — rotinas por classe</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#F2EFE8; --bg2:#EAE5DA; --card:#FFFDF8; --ink:#191512; --ink2:#4A423B; --ink3:#7A6F64;
+  --line:#DCD4C6; --line2:#C9BFAC;
+  --rust:#A63D2A; --teal:#2F6B63; --bronze:#8A6A2F; --indigo:#3E4573; --olive:#4A6B2F; --plum:#7A3B57; --amber:#B07C1E;
+  --disp:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Times New Roman",serif;
+  --body:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);
+  background-image:radial-gradient(circle at 12% -10%,rgba(166,61,42,.07),transparent 55%),
+                   radial-gradient(circle at 92% 0%,rgba(47,107,99,.07),transparent 50%);
+  background-attachment:fixed}
+header{padding:20px 34px 0;max-width:1320px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rust);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow i{width:26px;height:1px;background:var(--line2);display:inline-block}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(27px,3.1vw,40px);line-height:1.06;
+  letter-spacing:-.015em;margin:8px 0 0}
+h1 em{font-style:italic;color:var(--rust)}
+.sub{max-width:74ch;margin:7px 0 0;font-size:13.4px;line-height:1.5;color:var(--ink2)}
+.sub b{color:var(--ink);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px 11px;
+  box-shadow:0 1px 0 rgba(25,21,18,.03)}
+.kpi b{display:block;font-family:var(--disp);font-size:24px;line-height:1;letter-spacing:-.02em}
+.kpi span{display:block;font-size:10.6px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--ink2);margin-top:5px;font-weight:600}
+.kpi em{display:block;font-style:normal;font-size:10.4px;color:var(--ink3);margin-top:4px;line-height:1.35}
+nav{position:sticky;top:0;z-index:20;margin:14px 0 0;padding:8px 34px;
+  background:linear-gradient(var(--bg) 72%,rgba(242,239,232,.55));backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line)}
+nav .inner{max-width:1320px;margin:0 auto;display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-family:var(--body);font-size:11.6px;font-weight:600;letter-spacing:.02em;color:var(--ink2);
+  background:transparent;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;display:flex;align-items:center;gap:6px}
+.tab b{font-family:var(--mono);font-size:9.6px;font-weight:600;color:var(--ink3)}
+.tab:hover{border-color:var(--ink3);color:var(--ink)}
+.tab.on{background:var(--ink);color:#F7F3EA;border-color:var(--ink)}
+.tab.on b{color:#BFB4A2}
+main{max-width:1320px;margin:0 auto;padding:12px 34px 34px}
+.hint{font-size:11.4px;color:var(--ink3);margin:0 0 9px;display:flex;gap:8px;align-items:baseline}
+.hint b{color:var(--ink2);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c,var(--rust));
+  border-radius:8px;padding:10px 12px 10px;box-shadow:0 1px 2px rgba(25,21,18,.035)}
+.card .ch{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.cid{font-family:var(--mono);font-size:9.6px;letter-spacing:.05em;color:#fff;background:var(--c,var(--rust));
+  padding:2px 5px;border-radius:4px;font-weight:600}
+.cad{font-family:var(--mono);font-size:9.6px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.who{font-size:9.6px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  padding:2px 7px;border-radius:999px;margin-left:auto;border:1px solid currentColor}
+.w-pessoa{color:var(--ink2);background:#F4F0E7}
+.w-agente{color:var(--teal);background:#EAF2EF}
+.w-aprovacao{color:var(--bronze);background:#F6EFE0}
+.card h3{font-family:var(--disp);font-weight:400;font-size:15.8px;line-height:1.14;margin:0 0 4px;letter-spacing:-.005em}
+.card p{font-size:12.1px;line-height:1.48;color:var(--ink2);margin:0}
+.card .why{font-size:11.2px;color:var(--ink3);margin-top:6px;padding-left:9px;border-left:1px solid var(--line2)}
+details{margin-top:7px}
+summary{font-family:var(--mono);font-size:9.8px;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--c,var(--rust));cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:5px;
+  border-bottom:1px dotted currentColor;padding-bottom:1px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";font-size:8px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+blockquote{margin:8px 0 0;padding:9px 11px;background:#F7F4EC;border:1px solid var(--line);border-radius:6px}
+blockquote p{font-family:var(--mono);font-size:11.1px;line-height:1.55;color:var(--ink)}
+blockquote p.pt{font-family:var(--body);font-size:11.4px;color:var(--ink3);margin-top:7px;
+  padding-top:7px;border-top:1px dotted var(--line2)}
+blockquote p.pt::before{content:"PT · ";font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--rust)}
+.split{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.scol{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:13px 14px}
+.scol h3{font-family:var(--disp);font-size:17px;font-weight:400;margin:0 0 3px}
+.scol .cnt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:9px}
+.scol ul{margin:0;padding:0;list-style:none}
+.scol li{font-size:11.9px;line-height:1.45;color:var(--ink2);padding:5px 0 5px 15px;position:relative;
+  border-top:1px solid #F0EBE0}
+.scol li:first-child{border-top:0}
+.scol li::before{content:"";position:absolute;left:0;top:11px;width:5px;height:5px;border-radius:50%;background:var(--c,var(--ink3))}
+.jgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.jcard{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--jc);border-radius:8px;padding:12px 13px}
+.jtag{font-family:var(--mono);font-size:9.4px;text-transform:uppercase;letter-spacing:.1em;color:var(--jc);font-weight:600}
+.jcard h3{font-family:var(--disp);font-weight:400;font-size:16px;margin:4px 0 5px}
+.jcard p{font-size:11.9px;line-height:1.45;color:var(--ink2);margin:0}
+.ncard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.ncard h3{font-family:var(--mono);font-size:10.4px;text-transform:uppercase;letter-spacing:.1em;color:var(--rust);margin:0 0 6px}
+.ncard p{font-size:12.1px;line-height:1.5;color:var(--ink2);margin:0}
+footer{max-width:1320px;margin:0 auto;padding:0 34px 34px;font-size:10.8px;color:var(--ink3);line-height:1.55}
+footer a{color:var(--rust)}
+footer .rule{height:1px;background:var(--line);margin:0 0 10px}
+.only{display:none}
+@media (max-width:980px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid,.split,.jgrid{grid-template-columns:1fr}
+  header,nav,main,footer{padding-left:18px;padding-right:18px}
+  h1{font-size:28px}
+}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff}
+  nav,.hint{display:none!important}
+  .tab{display:none}
+  .grid{grid-template-columns:1fr 1fr}
+  .card,.kpi,.scol,.jcard,.ncard{box-shadow:none;break-inside:avoid}
+  details{display:block}
+  details>summary{display:none}
+  .card{border-color:#999}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow"><i></i> Muse Cases · X · 19 dez 2026 <i></i> @Musecases</div>
+  <h1>Protocolo de um dia honesto,<br><em>com as rotinas separadas por classe</em></h1>
+  <p class="sub">37 rotinas extraídas do post e agrupadas por <b>cadência</b> (arranque, manhã, dia, noite, ciclo, limites) e por <b>executor</b>: o que só você pode fazer, o que o agente executa e o que só acontece com o seu OK. Clique numa classe para ver só ela.</p>
+  <div class="kpis"><div class="kpi"><b>37</b><span>rotinas no post</span><em>contadas uma por uma, sem repetir prompt</em></div>
+<div class="kpi"><b>19</b><span>só você pode fazer</span><em>escrever, decidir, responder</em></div>
+<div class="kpi"><b>15</b><span>o agente executa</span><em>pergunta, checa, prepara, lembra</em></div>
+<div class="kpi"><b>3</b><span>precisa do seu OK</span><em>cancelar, agendar, gastar, enviar</em></div>
+<div class="kpi"><b>5</b><span>check-ins por dia</span><em>uma pergunta cada, do fim da manhã à madrugada</em></div></div>
+</header>
+<nav><div class="inner" id="tabs"></div></nav>
+<main>
+  <p class="hint" id="hint"></p>
+  <section id="view-grid"><div class="grid" id="grid"></div></section>
+  <section id="view-exec" class="only"><div class="split" id="exec"></div></section>
+  <section id="view-jogo" class="only"><div class="jgrid"><div class="jcard" style="--jc:#A63D2A"><div class="jrow"><span class="jtag">Em jogo</span></div><h3>A vida que você recusa</h3><p>O que está em jogo no jogo. Sem ela, o resto vira só produtividade.</p></div>
+<div class="jcard" style="--jc:#2F6B63"><div class="jrow"><span class="jtag">Vitória</span></div><h3>A vida que você quer</h3><p>Como se ganha. O post: &quot;The life you want is how you win.&quot;</p></div>
+<div class="jcard" style="--jc:#3E4573"><div class="jrow"><span class="jtag">Missão</span></div><h3>A meta de um ano</h3><p>Um resultado que provaria que o padrão antigo quebrou.</p></div>
+<div class="jcard" style="--jc:#B07C1E"><div class="jrow"><span class="jtag">Boss fight</span></div><h3>O projeto de um mês</h3><p>Um projeto que serve à meta e cabe em um mês.</p></div>
+<div class="jcard" style="--jc:#4A6B2F"><div class="jrow"><span class="jtag">Quests</span></div><h3>As ações do dia</h3><p>Duas ou três, pequenas o bastante para fazer e claras o bastante para conferir.</p></div>
+<div class="jcard" style="--jc:#7A3B57"><div class="jrow"><span class="jtag">Regras</span></div><h3>Os limites</h3><p>Sono, família, saúde, honestidade. Vitória que custa isso não é vitória.</p></div></div></section>
+  <section id="view-notas" class="only"><div class="grid"><div class="ncard"><h3>De onde vem</h3><p>Tudo o que está nos cards é do post de @Musecases (19/12/2026), ligado ao produto Muse, da Meta. As perguntas, os prompts e as falas entre aspas estão no original em inglês, com tradução ao lado.</p></div>
+<div class="ncard"><h3>O que é classificação minha</h3><p>A separação nas seis classes (arranque, manhã, dia, noite, ciclo, limites), as etiquetas de cadência e a divisão por executor (só você / agente / precisa do seu OK) são leitura do painel, não rótulos que o post use. O post organiza o dia em manhã, dia e noite; ciclo e limites saíram das seções finais dele.</p></div>
+<div class="ncard"><h3>O que é reivindicação do fornecedor</h3><p>O que o agente consegue fazer (ler calendário, ordenar e-mail, acompanhar contas e assinaturas, reservar, comparar preços, rascunhar mensagens, manter lista de pontas soltas, perguntar antes de agir e registrar o que fez) é afirmação do post sobre o produto. Não foi testado aqui.</p></div>
+<div class="ncard"><h3>O que o post não dá</h3><p>Não há prazo, ordem obrigatória, nem evidência citada para os números de comportamento (&quot;a maioria das pessoas para no passo dois&quot;). O método é desenho de comportamento, não protocolo clínico.</p></div>
+<div class="ncard"><h3>O que este painel não é</h3><p>Não é recálculo independente nem segundo manual: é a ficha de leitura do post, com as 34 rotinas separadas por classe para uso próprio.</p></div></div></section>
+</main>
+<footer>
+  <div class="rule"></div>
+  Fonte: post de <b>@Musecases</b> (Muse Cases User), 19/12/2026 —
+  <a href="https://x.com/Musecases/status/2134102006843294017">x.com/Musecases/status/2134102006843294017</a>.
+  Métricas na coleta: 25 curtidas · 0 reposts · 1 resposta(s).
+  Perguntas e prompts aparecem no original em inglês, com tradução ao lado; a classificação por classe,
+  cadência e executor é leitura do painel, não do post. Ficha de leitura — não é recálculo independente.
+</footer>
+<script>
+const DATA = [{"id": "A1", "cls": "arranque", "cad": "uma vez", "who": "pessoa", "t": "Nomear a troca de cada hábito", "body": "Para cada hábito que você quer mudar, três respostas por escrito: o que ele te protege, o que ele te custa, e quem você se torna se continuar pagando esse custo por mais cinco anos.", "quote": "Write those answers yourself first. Do not ask Muse to invent them. The value is in hearing your own words.", "qpt": "Escreva essas respostas você mesmo primeiro. Não peça ao Muse para inventá-las. O valor está em ouvir as suas próprias palavras.", "why": null}, {"id": "A2", "cls": "arranque", "cad": "uma vez", "who": "pessoa", "t": "A terça que você recusa", "body": "Seis perguntas, todas por escrito: (1) qual é o problema chato com que você aprendeu a conviver; (2) do que você reclama sempre e nunca muda; (3) como seria uma terça comum daqui a cinco anos se nada mudar — manhã, trabalho, dinheiro, corpo, casa, pessoas; (4) como seria a outra terça, cinco anos, se der certo; (5) o que você evita porque a resposta pode doer; (6) o que você faria neste mês se confiasse em você.", "quote": null, "qpt": null, "why": null}, {"id": "A3", "cls": "arranque", "cad": "uma vez", "who": "pessoa", "t": "A outra terça — a vida que você quer", "body": "A segunda figura, escrita com o mesmo detalhe da primeira: onde você acorda, o que preenche as horas, quem está à mesa, o que já não te controla. O post é explícito: você precisa das duas. Só medo torna a pessoa amarga; só esperança a torna mole.", "quote": null, "qpt": null, "why": null}, {"id": "A4", "cls": "arranque", "cad": "uma vez", "who": "agente", "t": "O padrão que você não consegue ver", "body": "Entregue as respostas de A1 ao agente com este prompt. Ele não deve consolar nem consertar: primeiro mostra o padrão, depois faz uma pergunta dura.", "quote": "I am going to share honest answers about my life. Do not comfort me and do not rush to fix anything. First, show me the pattern. Tell me what each habit seems to protect, what each habit costs me, and where my actions do not match the life I say I want. Ask me one hard question at the end.", "qpt": "Vou compartilhar respostas honestas sobre a minha vida. Não me console e não corra para consertar nada. Primeiro, me mostre o padrão. Diga o que cada hábito parece proteger, quanto cada hábito me custa, e onde minhas ações não batem com a vida que eu digo querer. Faça uma pergunta dura no fim.", "why": "O post afirma que essa resposta vale mais que um mês de diário vago: transforma névoa em mapa."}, {"id": "A5", "cls": "arranque", "cad": "uma vez", "who": "agente", "t": "Um resumo de uma linha para ler toda manhã", "body": "Transforme as duas figuras (A2 e A3) num resumo plano, curto, que caiba numa leitura de dez segundos — porque é isso que você vai reler às 7h, não as seis páginas.", "quote": null, "qpt": null, "why": null}, {"id": "A6", "cls": "arranque", "cad": "uma vez", "who": "agente", "t": "Triagem: a que figura pertence cada coisa", "body": "Quais tarefas, contas, mensagens, agendamentos e hábitos da sua vida atual pertencem à primeira figura? Quais pertencem à segunda? Isso converte a lista de pendências em lista de decisão.", "quote": null, "qpt": null, "why": null}, {"id": "A7", "cls": "arranque", "cad": "uma vez", "who": "aprovacao", "t": "O primeiro mutirão de limpeza", "body": "Com o seu OK item a item: cancelar o que você autorizar, agendar o que ficou adiado, rascunhar a mensagem que você evita, montar a lista, achar a opção mais barata — e pôr a primeira ação pequena no calendário antes do dia acabar.", "quote": null, "qpt": null, "why": "O post justifica assim: a vida raramente quebra num lugar grande, ela vaza em lugares pequenos — conta perdida, reembolso que ninguém cobrou, dentista adiado seis meses."}, {"id": "A8", "cls": "arranque", "cad": "diagnóstico", "who": "pessoa", "t": "Os quatro lugares que dizem a verdade", "body": "Calendário, caixa de entrada, conta bancária, corpo no fim do dia — eles respondem mais rápido que a sua intenção. Calendário cheio dos outros e vazio das suas metas = meta oculta é aprovação. A caixa de entrada decide sua manhã = reação. O dinheiro sai antes de você ver = conforto. Fim de dia cansado demais para pensar = sobrevivência — e sobrevivência come qualquer sonho maior que você alimente.", "quote": null, "qpt": null, "why": null}, {"id": "A9", "cls": "arranque", "cad": "uma vez", "who": "aprovacao", "t": "Fixar as fronteiras do que o agente pode tocar", "body": "Escreva hoje a lista do que exige o seu OK antes de acontecer: cancelar, gastar, agendar, enviar mensagem no seu nome. A lista de permissões padrão é de outra pessoa — normalmente a mais permissiva.", "quote": null, "qpt": null, "why": null}, {"id": "M1", "cls": "manha", "cad": "diária", "who": "pessoa", "t": "Bloco de 30 minutos, com papel", "body": "Celular por perto, porque o agente faz parte do dia; caderno mais perto, porque as primeiras respostas são suas. Sem caderno, o dia começa na ordem de outra pessoa.", "quote": null, "qpt": null, "why": null}, {"id": "M2", "cls": "manha", "cad": "diária", "who": "pessoa", "t": "Relê a vida que você recusa × a vida que você quer", "body": "O resumo de A5, antes de qualquer tela de trabalho. É o comparador do dia: tudo que aparecer depois será medido contra ele.", "quote": null, "qpt": null, "why": null}, {"id": "M3", "cls": "manha", "cad": "diária", "who": "agente", "t": "A única ação que importa hoje", "body": "Check-in matinal do agente com uma pergunta só, e o registro da resposta ligado à meta da manhã.", "quote": "In the morning, ask me for the one action that matters most today.", "qpt": "De manhã, me pergunte qual é a única ação que importa hoje.", "why": "Faz parte do prompt maior de acompanhamento (ver N6): manhã e noite no mesmo acordo, com proibição explícita de envergonhar e de deixar esconder."}, {"id": "D1", "cls": "dia", "cad": "diária · fim da manhã", "who": "agente", "t": "Check-in — fim da manhã", "body": "Uma pergunta, no horário marcado, sem conversa em volta. O agente pergunta, registra a resposta e liga ao objetivo da manhã.", "quote": "What are you avoiding right now?", "qpt": "O que você está evitando agora?", "why": null}, {"id": "D2", "cls": "dia", "cad": "diária · início da tarde", "who": "agente", "t": "Check-in — início da tarde", "body": "Uma pergunta, no horário marcado, sem conversa em volta. O agente pergunta, registra a resposta e liga ao objetivo da manhã.", "quote": "If someone watched your last two hours, what would they think you want?", "qpt": "Se alguém observasse as suas últimas duas horas, o que acharia que você quer?", "why": null}, {"id": "D3", "cls": "dia", "cad": "diária · fim da tarde", "who": "agente", "t": "Check-in — fim da tarde", "body": "Uma pergunta, no horário marcado, sem conversa em volta. O agente pergunta, registra a resposta e liga ao objetivo da manhã.", "quote": "Are you moving toward the life you refuse or the life you want?", "qpt": "Você está andando na direção da vida que você recusa ou da vida que você quer?", "why": null}, {"id": "D4", "cls": "dia", "cad": "diária · noite", "who": "agente", "t": "Check-in — noite", "body": "Uma pergunta, no horário marcado, sem conversa em volta. O agente pergunta, registra a resposta e liga ao objetivo da manhã.", "quote": "What are you telling yourself does not matter, when you know it does?", "qpt": "O que você está dizendo a si mesmo que não importa, quando você sabe que importa?", "why": null}, {"id": "D5", "cls": "dia", "cad": "diária · madrugada", "who": "agente", "t": "Check-in — madrugada", "body": "Uma pergunta, no horário marcado, sem conversa em volta. O agente pergunta, registra a resposta e liga ao objetivo da manhã.", "quote": "What did you do today to protect your old image of yourself?", "qpt": "O que você fez hoje para proteger a sua imagem antiga de si mesmo?", "why": null}, {"id": "D6", "cls": "dia", "cad": "regra", "who": "pessoa", "t": "Responder rápido, sem ensaio", "body": "O ponto dos check-ins é pegar você no ato de viver a vida antiga enquanto ainda há tempo de escolher de novo no mesmo dia. Resposta longa vira redação; resposta curta vira evidência.", "quote": "Answer fast. Answer honestly. Do not write an essay.", "qpt": "Responda rápido. Responda com honestidade. Não escreva um ensaio.", "why": null}, {"id": "N1", "cls": "noite", "cad": "diária", "who": "pessoa", "t": "Ler manhã e dia juntos", "body": "Antes de decidir qualquer coisa à noite, releia o que você escreveu de manhã e as cinco respostas do dia. As quatro decisões abaixo saem dessa leitura — não da memória de como o dia foi.", "quote": null, "qpt": null, "why": null}, {"id": "N2", "cls": "noite", "cad": "diária", "who": "pessoa", "t": "Nomear o inimigo real", "body": "Não uma pessoa: um padrão. Evitação. Aprovação. Conforto. Caos. Medo de ser visto. Medo de começar pequeno. Dê um nome — é o nome que permite reconhecê-lo amanhã.", "quote": null, "qpt": null, "why": null}, {"id": "N3", "cls": "noite", "cad": "anual", "who": "pessoa", "t": "Meta de um ano — um resultado", "body": "Um resultado claro que provaria que o padrão antigo está quebrado: mais renda de trabalho que você controla, um corpo em que você confia, uma casa que parece calma, um negócio com clientes reais, uma vida de família com espaço para respirar. Concreto o bastante para você saber se aconteceu.", "quote": null, "qpt": null, "why": null}, {"id": "N4", "cls": "noite", "cad": "mensal", "who": "pessoa", "t": "Projeto de um mês — a primeira luta de boss", "body": "Escolha um projeto que sirva à meta de um ano e caiba em um mês: montar a oferta, limpar a lista de dívidas, marcar os exames, terminar o portfólio, zerar a caixa de entrada e mantê-la zerada, treinar quatro vezes por semana.", "quote": null, "qpt": null, "why": null}, {"id": "N5", "cls": "noite", "cad": "diária", "who": "pessoa", "t": "Duas ou três ações para amanhã", "body": "Pequenas o bastante para fazer, claras o bastante para conferir: mandar o e-mail, fazer a ligação, caminhar depois do almoço, mover o dinheiro, escrever a primeira página, marcar a consulta.", "quote": null, "qpt": null, "why": null}, {"id": "N6", "cls": "noite", "cad": "diária", "who": "agente", "t": "O plano no calendário real", "body": "O prompt de fechamento: o agente monta o plano sobre a agenda que você tem — não sobre uma agenda perfeita —, fatia o projeto em semanas, prepara o que dá para preparar e diz o que ele resolve, o que depende do seu OK e o que só você pode fazer.", "quote": "Here is my one year goal, my one month project, and my actions for tomorrow. Build a simple plan I can follow. Break the project into weekly steps. Tell me what you can handle for me, what needs my approval, and what only I can do. Check my progress every night and adjust the plan when life changes.", "qpt": "Aqui está minha meta de um ano, meu projeto de um mês e minhas ações para amanhã. Monte um plano simples que eu consiga seguir. Quebre o projeto em passos semanais. Diga o que você pode resolver por mim, o que precisa da minha aprovação e o que só eu posso fazer. Acompanhe meu progresso toda noite e ajuste o plano quando a vida mudar.", "why": null}, {"id": "N7", "cls": "noite", "cad": "diária", "who": "agente", "t": "A checagem da noite e a desculpa nomeada", "body": "Você responde se fez. Se veio desculpa, o agente nomeia a desculpa sem rodeio e reduz o passo — sem vergonha e sem esconderijo.", "quote": "At night, ask me if I did it. If I make excuses, name them plainly and help me choose a smaller next step. Do not shame me. Do not let me hide either.", "qpt": "À noite, me pergunte se eu fiz. Se eu der desculpas, nomeie-as sem rodeio e me ajude a escolher um passo menor. Não me envergonhe. Também não me deixe me esconder.", "why": null}, {"id": "C1", "cls": "ciclo", "cad": "contínuo", "who": "pessoa", "t": "Fechar o loop: escolher → agir → olhar → comparar → corrigir", "body": "Cinco passos, repetidos. A maioria das pessoas para no segundo: age uma vez, sente alguma coisa e chama o sentimento de veredito — três dias de rotina nova, uma manhã perdida, e a conclusão de que \"não sou esse tipo de pessoa\". O agente existe para manter o loop aberto quando você quer desistir dele.", "quote": null, "qpt": null, "why": null}, {"id": "C2", "cls": "ciclo", "cad": "semanal", "who": "agente", "t": "Fatiar o mês em passos semanais", "body": "O projeto de A4/N4 vira uma sequência de semanas com o que entra em cada uma, onde cada passo mora na agenda e o que pode ser preparado antes.", "quote": null, "qpt": null, "why": null}, {"id": "C3", "cls": "ciclo", "cad": "semanal", "who": "agente", "t": "Lembrete antes de cada passo", "body": "Aviso antes do vencimento de cada passo, não depois. O post trata isso como a diferença entre um sistema e uma nota no celular: a nota espera você lembrar.", "quote": null, "qpt": null, "why": null}, {"id": "C4", "cls": "ciclo", "cad": "contínuo", "who": "agente", "t": "Vigiar o desalinhamento", "body": "Pedido explícito do post: avisar quando calendário, gasto, sono ou trabalho deixarem de bater com a pessoa que você disse querer ser. É um monitor, não um resumo.", "quote": null, "qpt": null, "why": null}, {"id": "C5", "cls": "ciclo", "cad": "mensal", "who": "pessoa", "t": "Trocar de luta de boss quando ela termina", "body": "Projeto de um mês concluído não vira troféu: vira o próximo. A meta de um ano continua sendo o critério de escolha.", "quote": null, "qpt": null, "why": null}, {"id": "C6", "cls": "ciclo", "cad": "semanal", "who": "aprovacao", "t": "Ler o registro do que o agente fez", "body": "O post diz que o agente mantém registro das ações. Revisar esse registro é rotina sua, não dele: é o que justifica ampliar (ou reduzir) o que ele pode tocar sozinho.", "quote": null, "qpt": null, "why": "Sem essa leitura, \"pergunta antes de agir\" vira fé no fornecedor."}, {"id": "L1", "cls": "limites", "cad": "invariante", "who": "pessoa", "t": "Sono conta", "body": "Uma vitória que custa o sono não é vitória. É dívida com juros.", "quote": null, "qpt": null, "why": null}, {"id": "L2", "cls": "limites", "cad": "invariante", "who": "pessoa", "t": "Família conta", "body": "O plano é construído sobre a agenda real, e a agenda real inclui as pessoas — o agente ajusta o plano a isso, não o contrário.", "quote": null, "qpt": null, "why": null}, {"id": "L3", "cls": "limites", "cad": "invariante", "who": "pessoa", "t": "Saúde conta", "body": "Consulta adiada seis meses é um vazamento, não um detalhe de agenda. Entra no mutirão de A7.", "quote": null, "qpt": null, "why": null}, {"id": "L4", "cls": "limites", "cad": "invariante", "who": "pessoa", "t": "Honestidade conta", "body": "O sistema inteiro depende de resposta honesta nos check-ins. Um check-in mentido contamina a série e o diagnóstico que sai dela.", "quote": "Your limits are the rules. Sleep matters. Family matters. Health matters. Honesty matters. A win that costs those things is not a win.", "qpt": "Seus limites são as regras. Sono importa. Família importa. Saúde importa. Honestidade importa. Uma vitória que custa essas coisas não é vitória.", "why": null}, {"id": "L5", "cls": "limites", "cad": "invariante", "who": "agente", "t": "Perguntar antes de agir no que importa", "body": "O post descreve o agente assim: ele pede permissão antes de agir nas coisas que importam e mantém registro do que fez. Aprovação não é burocracia — é o que separa assistente de terceiro agindo na sua vida.", "quote": null, "qpt": null, "why": "Reivindicação do post sobre o produto (Muse, da Meta). Não verificada aqui — o que se pode checar é que o protocolo depende dessa regra."}, {"id": "L6", "cls": "limites", "cad": "invariante", "who": "pessoa", "t": "Nenhum agente pode querer por você", "body": "A parte que não se delega: querer uma vida melhor. O agente não pode desejar no seu lugar. Ele pode lembrar, conferir, planejar, limpar tarefas pequenas, fazer a pergunta dura na hora certa e transformar um desejo vago em ligações, reservas, listas, rascunhos e próximos passos.", "quote": "Muse cannot want a better life for you. No agent can do that part.", "qpt": "O Muse não pode querer uma vida melhor por você. Nenhum agente pode fazer essa parte.", "why": null}];
+const CLASSES = [{"k": "todas", "n": "Todas", "d": "as N rotinas do post, na ordem do dia"}, {"k": "arranque", "n": "Arranque", "d": "uma vez · o dia 1 · ~30 min de escrita"}, {"k": "manha", "n": "Manhã", "d": "toda manhã, antes do resto"}, {"k": "dia", "n": "Dia", "d": "cinco interrupções, uma pergunta cada"}, {"k": "noite", "n": "Noite", "d": "fechamento: quatro decisões e uma checagem"}, {"k": "ciclo", "n": "Ciclo", "d": "semanal · mensal · anual"}, {"k": "limites", "n": "Limites", "d": "regras que não se negociam"}];
+const WHO = {"pessoa": "Só você", "agente": "Agente", "aprovacao": "Precisa do seu OK"};
+const COLOR = {arranque:"var(--rust)",manha:"var(--amber)",dia:"var(--teal)",noite:"var(--indigo)",ciclo:"var(--olive)",limites:"var(--plum)"};
+const EXTRA = [
+  {k:"exec", n:"Quem faz o quê", d:"as mesmas rotinas, agrupadas por executor"},
+  {k:"jogo", n:"O jogo", d:"as seis peças do tabuleiro, como o post as nomeia"},
+  {k:"notas", n:"Ressalvas", d:"o que é do post, o que é leitura do painel, o que não foi testado"}
+];
+
+function buildTabs(){
+  const el = document.getElementById('tabs');
+  const c = CLASSES.map(c=>`<button class="tab" data-k="${c.k}">${c.n}<b>${c.k==='todas'?DATA.length:DATA.filter(r=>r.cls===c.k).length}</b></button>`).join('');
+  const e = EXTRA.map(c=>`<button class="tab" data-k="${c.k}">${c.n}</button>`).join('');
+  el.innerHTML = c + e;
+  el.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.k)));
+}
+
+function card(r){
+  const q = r.quote ? `<details><summary>ver original</summary>
+    <blockquote><p>${esc(r.quote)}</p>${r.qpt?`<p class="pt">${esc(r.qpt)}</p>`:''}</blockquote></details>` : '';
+  const why = r.why ? `<div class="why">${esc(r.why)}</div>` : '';
+  return `<article class="card" style="--c:${COLOR[r.cls]}">
+    <div class="ch"><span class="cid">${r.id}</span><span class="cad">${esc(r.cad)}</span>
+      <span class="who w-${r.who}">${WHO[r.who]}</span></div>
+    <h3>${esc(r.t)}</h3>
+    <p>${esc(r.body)}</p>
+    ${why}${q}
+  </article>`;
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderGrid(k){
+  const list = k==='todas' ? DATA : DATA.filter(r=>r.cls===k);
+  document.getElementById('grid').innerHTML = list.map(card).join('');
+}
+
+function renderExec(){
+  const color = {pessoa:'var(--ink3)', agente:'var(--teal)', aprovacao:'var(--bronze)'};
+  const labels = {pessoa:'Só você', agente:'O agente executa', aprovacao:'Precisa do seu OK'};
+  document.getElementById('exec').innerHTML = ['pessoa','agente','aprovacao'].map(w=>{
+    const rs = DATA.filter(r=>r.who===w);
+    return `<div class="scol" style="--c:${color[w]}">
+      <span class="cnt">${rs.length} rotinas</span>
+      <h3>${labels[w]}</h3>
+      <ul>${rs.map(r=>`<li><b>${r.id}</b> · ${esc(r.t)}</li>`).join('')}</ul></div>`;
+  }).join('');
+}
+
+function setView(k){
+  const isClass = CLASSES.some(c=>c.k===k);
+  document.getElementById('view-grid').classList.toggle('only', !isClass);
+  document.getElementById('view-exec').classList.toggle('only', k!=='exec');
+  document.getElementById('view-jogo').classList.toggle('only', k!=='jogo');
+  document.getElementById('view-notas').classList.toggle('only', k!=='notas');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.k===k));
+  const hint = document.getElementById('hint');
+  if(isClass){
+    const c = CLASSES.find(x=>x.k===k);
+    renderGrid(k);
+    hint.innerHTML = `<b>${c.n}</b> — ${esc(c.d)}`;
+  } else {
+    hint.innerHTML = `<b>${EXTRA.find(x=>x.k===k).n}</b> — ${esc(EXTRA.find(x=>x.k===k).d)}`;
+  }
+  try{ history.replaceState(null,'','#'+k); }catch(e){}
+}
+
+buildTabs();
+renderExec();
+const start = (location.hash||'').replace('#','');
+setView(CLASSES.some(c=>c.k===start) || EXTRA.some(c=>c.k===start) ? start : 'arranque');
+document.addEventListener('keydown',e=>{
+  const keys = CLASSES.map(c=>c.k).concat(EXTRA.map(c=>c.k));
+  const cur = keys.findIndex(k=>document.querySelector('.tab.on')?.dataset.k===k);
+  if(cur<0) return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    if(document.activeElement && document.activeElement.tagName==='INPUT') return;
+    const t = e.key==='ArrowRight' ? (cur+1)%keys.length : (cur-1+keys.length)%keys.length;
+    setView(keys[t]);
+  }
+});
+</script>
+</body>
+</html>
